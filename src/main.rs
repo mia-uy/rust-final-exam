@@ -25,7 +25,7 @@ fn clear_screen() {
 // Pauses execution so the user can read tables/results before returning to the menu
 fn pause() {
     println!();
-    print!("{DIM}Press Enter to return to the main menu...{RESET}");
+    print!("  {DIM}Press Enter to return to the main menu...{RESET}");
     io::stdout().flush().expect("Failed to flush output");
     let mut dummy = String::new();
     let _ = io::stdin().read_line(&mut dummy);
@@ -68,19 +68,28 @@ fn read_required(prompt: &str) -> String {
     }
 }
 
+// Normalizes Student IDs by removing spaces/hyphens and ignoring uppercase/lowercase
+fn normalize_id(id: &str) -> String {
+    id.chars()
+        .filter(|c| !c.is_whitespace() && *c != '-')
+        .flat_map(|c| c.to_lowercase())
+        .collect()
+}
+
 fn find_student<'a>(students: &'a [Student], id: &str) -> Option<&'a Student> {
-    students.iter().find(|s| s.id.eq_ignore_ascii_case(id))
+    let target = normalize_id(id);
+    students.iter().find(|s| normalize_id(&s.id) == target)
 }
 
 fn print_banner(subtitle: &str) {
-    println!("{CYAN}{BOLD}╔════════════════════════════════════════════════════════════╗{RESET}");
-    println!("{CYAN}{BOLD}║         STUDENT INFORMATION MANAGEMENT SYSTEM              ║{RESET}");
-    println!("{CYAN}{BOLD}╠════════════════════════════════════════════════════════════╣{RESET}");
+    println!("  {CYAN}{BOLD}╔════════════════════════════════════════════════════════════╗{RESET}");
+    println!("  {CYAN}{BOLD}║         STUDENT INFORMATION MANAGEMENT SYSTEM              ║{RESET}");
+    println!("  {CYAN}{BOLD}╠════════════════════════════════════════════════════════════╣{RESET}");
     println!(
-        "{CYAN}{BOLD}║{RESET}  {BLUE}{BOLD}{:<56}{RESET}  {CYAN}{BOLD}║{RESET}",
+        "  {CYAN}{BOLD}║{RESET}  {BLUE}{BOLD}{:<56}{RESET}  {CYAN}{BOLD}║{RESET}",
         subtitle
     );
-    println!("{CYAN}{BOLD}╚════════════════════════════════════════════════════════════╝{RESET}");
+    println!("  {CYAN}{BOLD}╚════════════════════════════════════════════════════════════╝{RESET}");
 }
 
 fn add_student(students: &mut Vec<Student>) {
@@ -88,12 +97,18 @@ fn add_student(students: &mut Vec<Student>) {
     print_banner("ADD NEW STUDENT RECORD");
     println!();
 
-    let id = read_required(&format!("  {BOLD}Student ID :{RESET} "));
-    if find_student(students, &id).is_some() {
-        println!("\n  {RED}✖ Error: A student with ID '{}' already exists.{RESET}", id);
-        pause();
-        return;
-    }
+    // Loop until a strictly unique Student ID is provided
+    let id = loop {
+        let input_id = read_required(&format!("  {BOLD}Student ID :{RESET} "));
+        if let Some(existing) = find_student(students, &input_id) {
+            println!(
+                "  {RED}✖ Duplicate ID! '{}' is already assigned to {}. Please enter a different ID.{RESET}\n",
+                existing.id, existing.name
+            );
+        } else {
+            break input_id;
+        }
+    };
 
     let name = read_required(&format!("  {BOLD}Full Name  :{RESET} "));
     let course = read_required(&format!("  {BOLD}Course     :{RESET} "));
@@ -104,20 +119,22 @@ fn add_student(students: &mut Vec<Student>) {
 }
 
 fn print_student_card(student: &Student) {
-    println!("  ┌──────────────┬────────────────────────────────────────┐");
+    println!("  {CYAN}╔══════════════╦════════════════════════════════════════╗{RESET}");
     println!(
-        "  │ {BOLD}Student ID{RESET}   │ {:<38} │",
+        "  {CYAN}║{RESET} {BOLD}Student ID{RESET}   {CYAN}║{RESET} {YELLOW}{BOLD}{:<38}{RESET} {CYAN}║{RESET}",
         fit_text(&student.id, 38)
     );
+    println!("  {CYAN}╠══════════════╬════════════════════════════════════════╣{RESET}");
     println!(
-        "  │ {BOLD}Full Name{RESET}    │ {:<38} │",
+        "  {CYAN}║{RESET} {BOLD}Full Name{RESET}    {CYAN}║{RESET} {:<38} {CYAN}║{RESET}",
         fit_text(&student.name, 38)
     );
+    println!("  {CYAN}╠══════════════╬════════════════════════════════════════╣{RESET}");
     println!(
-        "  │ {BOLD}Course{RESET}       │ {:<38} │",
+        "  {CYAN}║{RESET} {BOLD}Course{RESET}       {CYAN}║{RESET} {GREEN}{:<38}{RESET} {CYAN}║{RESET}",
         fit_text(&student.course, 38)
     );
-    println!("  └──────────────┴────────────────────────────────────────┘");
+    println!("  {CYAN}╚══════════════╩════════════════════════════════════════╝{RESET}");
 }
 
 fn display_students(students: &[Student]) {
@@ -131,25 +148,36 @@ fn display_students(students: &[Student]) {
         return;
     }
 
-    println!("  ┌──────┬──────────────┬────────────────────────┬──────────────┐");
+    // Double-line top border and styled column headers
+    println!("  {CYAN}╔══════╦══════════════╦════════════════════════╦══════════════╗{RESET}");
     println!(
-        "  │ {BOLD}{:<4}{RESET} │ {BOLD}{:<12}{RESET} │ {BOLD}{:<22}{RESET} │ {BOLD}{:<12}{RESET} │",
+        "  {CYAN}║{RESET} {BOLD}{:<4}{RESET} {CYAN}║{RESET} {BOLD}{:<12}{RESET} {CYAN}║{RESET} {BOLD}{:<22}{RESET} {CYAN}║{RESET} {BOLD}{:<12}{RESET} {CYAN}║{RESET}",
         "No.", "Student ID", "Full Name", "Course"
     );
-    println!("  ├──────┼──────────────┼────────────────────────┼──────────────┤");
+    println!("  {CYAN}╠══════╬══════════════╬════════════════════════╬══════════════╣{RESET}");
 
     for (index, student) in students.iter().enumerate() {
         println!(
-            "  │ {:<4} │ {:<12} │ {:<22} │ {:<12} │",
+            "  {CYAN}║{RESET} {DIM}{:<4}{RESET} {CYAN}║{RESET} {YELLOW}{:<12}{RESET} {CYAN}║{RESET} {:<22} {CYAN}║{RESET} {GREEN}{:<12}{RESET} {CYAN}║{RESET}",
             index + 1,
             fit_text(&student.id, 12),
             fit_text(&student.name, 22),
             fit_text(&student.course, 12)
         );
+
+        // Prints a horizontal divider line between each student row, and closes at the bottom
+        if index < students.len() - 1 {
+            println!("  {CYAN}╟──────╫──────────────╫────────────────────────╫──────────────╢{RESET}");
+        } else {
+            println!("  {CYAN}╚══════╩══════════════╩════════════════════════╩══════════════╝{RESET}");
+        }
     }
 
-    println!("  └──────┴──────────────┴────────────────────────┴──────────────┘");
-    println!("  {GREEN}{BOLD}Total Enrolled Records: {}{RESET}", students.len());
+    println!();
+    println!(
+        "  {GREEN}{BOLD}✔ Total Enrolled Records:{RESET} {BOLD}{}{RESET}",
+        students.len()
+    );
     pause();
 }
 
@@ -193,7 +221,7 @@ fn main() {
         println!("    {CYAN}{BOLD}[3]{RESET}  Search Student by ID");
         println!("    {RED}{BOLD}[4]{RESET}  Exit Program");
         println!();
-        println!("  {DIM}──────────────────────────────────────────────────────────{RESET}");
+        println!("  {DIM}────────────────────────────────────────────────────────────{RESET}");
 
         let choice = read_input(&format!("  {BOLD}Select an option (1-4) ❯{RESET} "));
 
@@ -203,8 +231,8 @@ fn main() {
             "3" => search_student(&students),
             "4" => {
                 clear_screen();
-                println!("{CYAN}{BOLD}Thank you for using the Student Information Management System.{RESET}");
-                println!("{DIM}Program exited cleanly.{RESET}\n");
+                println!("  {CYAN}{BOLD}Thank you for using the Student Information Management System.{RESET}");
+                println!("  {DIM}Program exited cleanly.{RESET}\n");
                 break;
             }
             _ => {

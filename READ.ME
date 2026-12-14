@@ -1,0 +1,44 @@
+# Student Information Management System (Rust)
+
+A command-line interface (CLI) application built in **Rust** for managing student records directly from the terminal. Developed for the **Competency Skills Appraisal 1 (CpE) Final Examination**.
+
+## 📋 Project Description
+This terminal application allows users to manage student records in memory using core Rust features (`struct`, `Vec`, `loop`, `match`, ownership/borrowing, and input validation) without relying on external dependencies.
+
+### Key Features
+- **Add Student Information:** Record a student's Student ID, Full Name, and Course with empty-input validation and strict duplicate-ID prevention (ignoring case, spaces, and hyphens).
+- **Display All Student Records:** View all enrolled students in a color-coded, box-drawn ASCII table with row dividers and a live record count.
+- **Search Student by ID:** Look up any student record by Student ID and display their details in a formatted card.
+- **Interactive CLI Interface:** Clean screen transitions, pause prompts, and graceful exit handling.
+
+---
+
+## 🛠️ Prerequisites
+Before running this application, ensure you have the following installed on your machine:
+- [Rust and Cargo](https://rust-lang.org) (latest stable version)
+- [Git](https://git-scm.com)
+
+---
+
+## 🚀 How to Run the Application
+
+1. **Clone the repository:**
+   ```bash
+   git clone https://github.com
+   ```
+
+2. **Navigate into the project directory:**
+   ```bash
+   cd rust-final-exam
+   ```
+
+3. **Compile and run the program:**
+   ```bash
+   cargo run
+   ```
+
+4. **Using the Menu:**
+   - Enter **`1`** to add a new student record.
+   - Enter **`2`** to display all saved student records.
+   - Enter **`3`** to search for a student by Student ID.
+   - Enter **`4`** to exit the program.
